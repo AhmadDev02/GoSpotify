@@ -1,0 +1,118 @@
+.gs-profile-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.gs-profile-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.gs-profile-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 2rem;
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+}
+
+.gs-profile-avatar-wrap {
+  width: 132px;
+  height: 132px;
+}
+
+.gs-profile-photo,
+.gs-profile-photo-fallback {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--border-subtle);
+  background-color: var(--bg-surface-2);
+}
+
+.gs-profile-photo-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+  font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
+  font-size: 2.5rem;
+  font-weight: 700;
+}
+
+.gs-profile-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.gs-profile-name {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.2vw, 2.25rem);
+  line-height: 1.15;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.gs-profile-specs {
+  margin: 0.35rem 0;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+}
+
+.gs-profile-specs dt {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.gs-profile-specs dd {
+  margin: 0.2rem 0 0;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.gs-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+@media (max-width: 680px) {
+  .gs-profile-card {
+    grid-template-columns: 1fr;
+    justify-items: start;
+    padding: 1.35rem;
+    gap: 1.25rem;
+  }
+
+  .gs-profile-avatar-wrap,
+  .gs-profile-photo,
+  .gs-profile-photo-fallback {
+    width: 104px;
+    height: 104px;
+  }
+
+  .gs-profile-actions .gs-btn {
+    width: 100%;
+  }
+}

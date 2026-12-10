@@ -32,6 +32,9 @@ function AppRouter() {
         <Route path="/new" exact={true}>
           {token ? <Layout page="new_playlist" /> : <Redirect to="/login" />}
         </Route>
+        <Route path="/profile" exact={true}>
+          {token ? <Layout page="profile" /> : <Redirect to="/login" />}
+        </Route>
         <Route path="*">
           <Redirect to={token ? '/' : '/login'} />
         </Route>

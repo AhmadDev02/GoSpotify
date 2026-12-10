@@ -255,6 +255,21 @@
   flex: 1;
 }
 
+.gs-user-profile-btn {
+  background: transparent;
+  border: none;
+  padding: 0.2rem 0.25rem;
+  border-radius: 6px;
+  text-align: left;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+}
+
+.gs-user-profile-btn:hover {
+  background-color: var(--bg-surface-hover);
+}
+
 .gs-user-name {
   margin: 0;
   font-size: 0.875rem;
@@ -578,14 +593,27 @@
 
 /* Breakpoints: Tablet & Mobile Reflow */
 @media (max-width: 900px) {
+  .gs-shell {
+    flex-direction: column;
+    width: 100%;
+  }
+
   .gs-sidebar {
     display: none;
+  }
+
+  .gs-main-column {
+    width: 100%;
+    min-height: 0;
+    flex: 1;
   }
 
   .gs-mobile-topbar {
     position: sticky;
     top: 0;
     z-index: 40;
+    width: 100%;
+    flex-shrink: 0;
     background-color: var(--bg-surface);
     border-bottom: 1px solid var(--border-subtle);
     padding: 0.5rem 1rem;
@@ -630,7 +658,7 @@
     border-top: 1px solid var(--border-subtle);
     padding: 0.35rem 0.5rem calc(0.35rem + env(safe-area-inset-bottom));
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 0.25rem;
   }
 

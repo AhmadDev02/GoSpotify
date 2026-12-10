@@ -9,6 +9,7 @@ import Menu from '../../components/Home/Menu';
 import Home from '../Home/Home';
 import PlaylistPage from '../Playlist';
 import NewForm from '../Playlist/NewForm';
+import ProfilePage from '../Profile/ProfilePage';
 import FooterPage from '../../components/footer/footer';
 
 function Layout({ page }: spotifyPageType) {
@@ -17,6 +18,7 @@ function Layout({ page }: spotifyPageType) {
   const [view, setView] = useState(page);
   const [navEpoch, setNavEpoch] = useState(0);
   const [accessBlocked, setAccessBlocked] = useState(false);
+  const [accessDetail, setAccessDetail] = useState('');
 
   useEffect(() => {
     setView(page);
@@ -35,12 +37,19 @@ function Layout({ page }: spotifyPageType) {
       }
       try {
         await spotifyRequest(token, '/me');
-        if (active) setAccessBlocked(false);
+        if (active) {
+          setAccessBlocked(false);
+          setAccessDetail('');
+        }
       } catch (err: any) {
         if (!active) return;
         if (err?.response?.status === 401) {
           history.replace('/logout');
         } else if (err?.response?.status === 403) {
+          const detail = typeof err?.response?.data === 'string'
+            ? err.response.data
+            : err?.response?.data?.error?.message || '';
+          setAccessDetail(detail);
           setAccessBlocked(true);
         }
       }
@@ -74,9 +83,8 @@ function Layout({ page }: spotifyPageType) {
             >
               <h2>Spotify account access restricted (403)</h2>
               <p>
-                This Spotify account cannot access the app yet. In Spotify Developer Dashboard,
-                add this account email under User Management (and confirm the app owner has an
-                active Spotify Premium plan), or switch to an approved Spotify account.
+                {accessDetail
+                  || 'Spotify Personal tier requires an active Premium plan on the Developer app owner account and User Management approval.'}
               </p>
               <button
                 type="button"
@@ -94,6 +102,7 @@ function Layout({ page }: spotifyPageType) {
           {view === 'new_playlist' && (
             <NewForm setView={handleNewPlaylistView} />
           )}
+          {view === 'profile' && <ProfilePage />}
         </main>
 
         <FooterPage />

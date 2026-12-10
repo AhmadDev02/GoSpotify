@@ -9,9 +9,11 @@ import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import '@testing-library/jest-dom';
 import store from './redux/store';
+import { setUser } from './redux/userSlice';
 import LoginPage from './pages/Main/LoginPage';
 import Callback from './pages/Main/Callback';
 import NewForm from './pages/Playlist/NewForm';
+import ProfilePage from './pages/Profile/ProfilePage';
 import { buildSpotifyAuthorizeUrl } from './libs/auth';
 
 beforeAll(() => {
@@ -98,4 +100,31 @@ test('NewForm validates title and description inline on submit', () => {
   fireEvent.change(screen.getByLabelText(/Playlist title/i), { target: { value: 'Study Mix' } });
   fireEvent.click(screen.getByRole('button', { name: /Create playlist/i }));
   expect(screen.getByRole('alert')).toHaveTextContent(/at least 10 characters/i);
+});
+
+test('ProfilePage displays user photo and display name', () => {
+  store.dispatch(
+    setUser({
+      id: 'rell-dev',
+      display_name: 'Rell',
+      product: 'premium',
+      country: 'ID',
+      followers: { total: 12 },
+      images: [{ url: 'https://example.com/avatar.jpg' }],
+      external_urls: { spotify: 'https://open.spotify.com/user/rell-dev' },
+    }),
+  );
+
+  render(
+    <Provider store={store}>
+      <MemoryRouter>
+        <ProfilePage />
+      </MemoryRouter>
+    </Provider>,
+  );
+
+  const img = screen.getByAltText('Rell');
+  expect(img).toHaveAttribute('src', 'https://example.com/avatar.jpg');
+  expect(screen.getByRole('heading', { name: 'Rell' })).toBeInTheDocument();
+  expect(screen.getByText('ID')).toBeInTheDocument();
 });

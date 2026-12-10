@@ -15,6 +15,7 @@ import {
   SearchIcon,
   SidebarToggleIcon,
   SpotifyMark,
+  UserIcon,
 } from '../Icons';
 
 interface MenuProps {
@@ -40,6 +41,12 @@ const NAV_ITEMS = [
     label: 'Create Playlist',
     shortLabel: 'New',
     icon: PlusIcon,
+  },
+  {
+    id: 'profile',
+    label: 'My Profile',
+    shortLabel: 'Profile',
+    icon: UserIcon,
   },
 ];
 
@@ -153,14 +160,17 @@ function Menu({ view, onNavigate }: MenuProps) {
         )}
 
         {!isCompact && (
-          <div className="gs-user-meta">
-            <p className="gs-user-name" title={displayName}>
-              {displayName}
-            </p>
-            <p className="gs-user-sub">
-              {user?.product ? `Spotify ${user.product}` : 'Connected'}
-            </p>
-          </div>
+          <button
+            type="button"
+            className="gs-user-meta gs-user-profile-btn"
+            onClick={() => handleSelect('profile')}
+            title="Open My Profile"
+          >
+            <span className="gs-user-name">{displayName}</span>
+            <span className="gs-user-sub">
+              {user?.product ? `Spotify ${user.product}` : 'View profile'}
+            </span>
+          </button>
         )}
 
         <button
