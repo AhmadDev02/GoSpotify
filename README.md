@@ -1,151 +1,122 @@
-# Go Spotify Clone Project
+# GoSpotify
 
-## Deskripsi
+Aplikasi web untuk mencari lagu di katalog Spotify, melihat detail lagu dan pratinjau audio, mengelola playlist, serta menampilkan profil akun Spotify menggunakan **Spotify Web API** dengan **Authorization Code + PKCE**.
 
-Go Spotify Clone merupakan sebuah project aplikasi dari api <a href="https://developer.spotify.com/">Spotify</a> dan di modifikasi menjadi sebuah aplikasi yang berbentuk pencarian lagu dan create playlist. Project ini dibuat secara during bersama team Generasi GIGIH 2022 program by GOTO organisasi, <a href="https://www.anakbangsabisa.org/">Yayasan Anak Bangsa Bisa</a>
+## Fitur Utama
 
-### Fitur-Fitur
+- **Autentikasi Spotify PKCE (`S256`)**: Login aman langsung di browser tanpa menyimpan Client Secret di frontend, lengkap dengan auto-refresh token.
+- **Discover & Search**: Menampilkan *Your Top Tracks* (`Last 4 weeks`, `6 months`, `All time`) dan pencarian lagu/artis dengan mode pilih banyak lagu (*batch add to playlist*).
+- **My Playlists & Create Playlist**: Menampilkan daftar playlist, filter nama playlist, detail isi lagu, dan pembuatan playlist baru (Public atau Private).
+- **Track Detail**: Menampilkan sampul album, artis, durasi, tanggal rilis, tombol buka di Spotify, tambah ke playlist, serta pemutar pratinjau 30 detik jika tersedia dari Spotify.
+- **My Profile**: Menampilkan foto profil, nama tampilan, User ID, paket langganan, negara, jumlah pengikut, serta tombol logout / ganti akun.
+- **Tema & Responsif**: Mendukung tema **Dark Studio** dan **Light Paper** (`DESIGN.md`), serta tata letak responsif untuk desktop, tablet, dan mobile.
 
-- Login with Spotify account
-- User profile
-- Picture Profile
-- Nav Bar
-- Search tracks
-- List user's playlists
-- Create new playlist
-- Playlist detail
-- List all tracks in a playlist
-- Track detail
-- Footer
+## Teknologi
 
-### Stacks
+- React 17, TypeScript, Create React App (`react-scripts` 4.0.3)
+- Redux Toolkit (`@reduxjs/toolkit`, `react-redux`) & React Router v5
+- Axios
+- CSS Custom Properties (`src/components/styles/theme.css`)
+- Jest, React Testing Library, ESLint
 
-- Create-react-app, React, Typescript,Test  JS
-- Styling: CSS, FontAwesome Icons, Boostrap 5, Mdb, Twailind.
-- State management: Redux
-- Testing: Jest, Testing-Library, MSW
-- Linter: ESLint
-- Deployment: Vercel
+---
 
-## Cara membuat react native
+## Panduan Setup Setelah Clone dari GitHub
 
-```
-npx create-react-app myapp
-kemudian 
-cd myapp
+### 1. Clone Repository & Install Dependensi
+
+```bash
+git clone https://github.com/AhmadDev02/GoSpotify.git
+cd GoSpotify
+npm install
 ```
 
-## Penggunaan Repository
+### 2. Konfigurasi di Spotify Developer Dashboard
 
-1. Git Clone The Repo
+1. Buka [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) dan login.
+2. Buat aplikasi baru (atau buka aplikasi yang sudah ada), lalu pastikan **Web API** dicentang.
+3. Masuk ke **Settings** aplikasi, lalu tambahkan **Redirect URIs** berikut (klik **Add** lalu **Save**):
+   - Lokal: `http://127.0.0.1:3000/callback`
+   - Produksi (sesuaikan domain Vercel Anda): `https://go-spotify.vercel.app/callback`
+4. Salin **Client ID** aplikasi Anda. *(Client Secret tidak dibutuhkan di frontend karena aplikasi memakai PKCE.)*
 
-```
-git clone
-https://github.com/AhmadDev02/GoSpotify.git
-```
+> **Penting (Kebijakan Spotify Web API tier Personal / Development Mode):**
+> - Akun pemilik aplikasi di Spotify Developer Dashboard wajib memiliki **Spotify Premium aktif** agar endpoint seperti `/v1/me`, `/v1/me/playlists`, dan `/v1/me/top/tracks` tidak diblokir dengan error `403`.
+> - Jika ingin login memakai akun Spotify lain saat masih Development Mode, daftarkan email akun tersebut di tab **User Management** pada app Spotify Anda.
 
-2. Buka comand kamu di clone project gospotify
+### 3. Buat File `.env` Lokal
 
-```
-cd spotify
-```
+Salin template `.env.example` menjadi `.env`:
 
-3. Package Yang kamu harus didownload apabila kamu membuat file project js atau bisa configuration dengan repo yang kamu download tadi
-
-```
-- npm install -D tailwindcss postcss autoprefixer
-- npm i redux
-- npm i axios
-- npm install -D typescript @types/jest @types/react @types/react-native @types/react-test-renderer
-- npm install react-redux @reduxjs/toolkit
-- npm install react-router-dom@5.3.0 
-- npm install eslint --save-dev
-- npm i @reduxjs/toolkit 
-- npm audit fix --force
-- npm instal eslint-plugin-react-hooks --save-dev
-- npm i mdb-react-ui-kit
-- npm install --save mdbreact
-- npm install --save jquery popper.js
-- npm i styled-components react-icons
-- npm i react-bootstrap
-- npm install react-bootstrap bootstrap
+```bash
+cp .env.example .env
 ```
 
-4. Menjalankan Program nya
+Isi `.env` dengan Client ID Anda:
 
-```
-npm start 
-or 
-yarn start
-```
-
-## Note For .env
-
-1. Jika Anda buka dilocal host maka anda wajib mengubah
-
-```
-REACT_APP_ROOT_URL=http://localhost:3000 
-
-
-dan 
-
-
-REACT_APP_REDIRECT_URL=http://localhost:3000/callback
+```env
+REACT_APP_SPOTIFY_CLIENT_ID=client_id_dari_spotify_dashboard
+REACT_APP_ROOT_URL=http://127.0.0.1:3000
+REACT_APP_REDIRECT_URL=http://127.0.0.1:3000/callback
 ```
 
-2. Jika Anda ingin membuka aplikasi nya ke vercel maka anda harus mengubah ke
+> File `.env` sudah masuk ke `.gitignore` sehingga tidak akan ikut ter-upload ke GitHub. Jangan pernah menghapus `.env` dari `.gitignore`.
 
-```
-REACT_APP_ROOT_URL=https://go-spotify.vercel.app/
+### 4. Jalankan Aplikasi di Lokal
 
-dan 
+Jika Anda menggunakan Node.js versi 17 ke atas (misalnya Node 18, 20, 22, atau 25), sertakan `NODE_OPTIONS=--openssl-legacy-provider` karena proyek menggunakan `react-scripts` v4:
 
-REACT_APP_REDIRECT_URL=https://go-spotify.vercel.app/callback
-```
-
-## Cara Configurasi Testing
-
-1. Instal
-
-```
-- npm i --save-dev @testing-library/jest-dom
+```bash
+HOST=127.0.0.1 PORT=3000 NODE_OPTIONS=--openssl-legacy-provider npm start
 ```
 
-2. Memasukan jest kedalam .eslintrc.json
+Lalu buka di browser:
 
-```
-Menambahkan jest nya di dalam "env"
-- "jest": true
-```
-
-3. Kemudian menambahkan file import jest-dom ke dalam file test.js
-
-```
-import '@testing-library/jest-dom';
+```text
+http://127.0.0.1:3000
 ```
 
-4. Menjalankan Testing
+*(Pastikan mengakses lewat `127.0.0.1:3000` sesuai `REACT_APP_REDIRECT_URL` di `.env` agar sesi PKCE cocok saat kembali dari Spotify.)*
 
-```
-npm test
-```
+---
 
-<table>
-  <tr>
-    <td>
-      <img src="img/Testing.png">
-    </td>
-  </tr>
-</table>
+## Perintah Pengujian, Lint, dan Build
 
-### Hasil Akhir
+- **ESLint:**
+  ```bash
+  npx eslint --ext .js,.jsx,.ts,.tsx src
+  ```
+- **Unit & Integration Test (Jest):**
+  ```bash
+  CI=true NODE_OPTIONS=--openssl-legacy-provider npm test -- --watchAll=false
+  ```
+- **Build Produksi:**
+  ```bash
+  NODE_OPTIONS=--openssl-legacy-provider npm run build
+  ```
 
-<table>
-  <tr>
-    <td>
-      <img src="img/HasilAkhir.png">
-    </td>
-  </tr>
-</table>
+---
 
-## Terima kasih
+## Panduan Deploy ke Vercel
+
+Proyek ini sudah menyertakan [vercel.json](vercel.json) untuk routing SPA (agar `/callback`, `/login`, `/playlists`, dan `/profile` tidak error `404`) serta build command yang kompatibel dengan Node versi baru di Vercel.
+
+1. Hubungkan repository GitHub ke project di [Vercel](https://vercel.com/).
+2. Masuk ke **Project Settings -> Environment Variables**, lalu tambahkan 3 variabel berikut (centang **Production**, dan **Preview** jika perlu):
+   - `REACT_APP_SPOTIFY_CLIENT_ID` = `<client_id_spotify_anda>`
+   - `REACT_APP_ROOT_URL` = `https://go-spotify.vercel.app`
+   - `REACT_APP_REDIRECT_URL` = `https://go-spotify.vercel.app/callback`
+   *(Sesuaikan domain jika Anda memakai domain Vercel lain, tanpa tanda `/` di akhir `REACT_APP_ROOT_URL`.)*
+3. Pastikan URL callback Vercel (`https://go-spotify.vercel.app/callback`) sudah terdaftar di **Redirect URIs** Spotify Developer Dashboard.
+4. Push perubahan ke GitHub, atau klik **Redeploy** pada deployment terbaru di Vercel agar Environment Variables ikut masuk ke hasil build.
+
+---
+
+## Troubleshooting Cepat
+
+| Masalah | Penyebab | Solusi |
+|---|---|---|
+| `403 Forbidden` pada `/v1/me` atau `/v1/me/playlists` | Akun pemilik app Spotify belum Premium atau akun yang login belum masuk daftar **User Management** | Pastikan pemilik app di Spotify Developer Dashboard memiliki **Spotify Premium aktif** dan tambahkan email user penguji di **User Management**, lalu klik **Switch Spotify account** |
+| `ERR_OSSL_EVP_UNSUPPORTED` saat `npm start` atau `npm run build` | Node.js versi 17+ menjalankan `react-scripts` v4 | Jalankan perintah dengan `NODE_OPTIONS=--openssl-legacy-provider` |
+| `404 Not Found` saat kembali ke `/callback` di Vercel | Routing SPA belum diarahkan ke `index.html` | Pastikan file `vercel.json` ada di root repository |
+| Gagal setelah login balik ke `/callback` | Domain/host di browser (`localhost` vs `127.0.0.1`) berbeda dengan `REACT_APP_REDIRECT_URL` | Buka aplikasi dengan host yang sama persis dengan `REACT_APP_REDIRECT_URL` |
