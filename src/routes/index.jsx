@@ -13,39 +13,28 @@ import Logout from '../pages/Main/Logout';
 
 function AppRouter() {
   const token = useSelector(selectToken);
-  const routeList = [
-    {
-      id: 1,
-      url: ['/', '/home'],
-      page: <Layout page="home" />,
-    },
-    {
-      id: 2,
-      url: '/playlists',
-      page: <Layout page="playlists" />,
-    },
-    {
-      id: 3,
-      url: '/new',
-      page: <Layout page="new_playlist" />,
-    },
-  ];
 
   return (
     <BrowserRouter>
       <Switch>
-        <Route path="/login" exact={true} component={LoginPage} />
+        <Route path="/login" exact={true}>
+          {token ? <Redirect to="/" /> : <LoginPage />}
+        </Route>
         <Route path="/callback" exact={true} component={Callback} />
         <Route path="/logout" exact={true} component={Logout} />
-        <Route path="/home">
-          {routeList}
-        </Route>
 
-        {routeList.map((item) => (
-          <Route path={item.url} exact={true} key={item.id}>
-            {token ? item.page : <Redirect to="/login" />}
-          </Route>
-        ))}
+        <Route path={['/', '/home']} exact={true}>
+          {token ? <Layout page="home" /> : <Redirect to="/login" />}
+        </Route>
+        <Route path="/playlists" exact={true}>
+          {token ? <Layout page="playlists" /> : <Redirect to="/login" />}
+        </Route>
+        <Route path="/new" exact={true}>
+          {token ? <Layout page="new_playlist" /> : <Redirect to="/login" />}
+        </Route>
+        <Route path="*">
+          <Redirect to={token ? '/' : '/login'} />
+        </Route>
       </Switch>
     </BrowserRouter>
   );

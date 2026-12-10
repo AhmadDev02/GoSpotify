@@ -1,90 +1,218 @@
-import { FormEvent, useState, useEffect } from 'react';
+import {
+  FormEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useSelector } from 'react-redux';
 import { selectToken } from '../../redux/tokenSlice';
+import { spotifyRequest } from '../../libs/spotifyApi';
 import { addToPlaylistType } from '../../libs/types';
+import { CloseIcon } from '../Icons';
 
-const axios = require('axios');
+interface ExtendedAddProps extends addToPlaylistType {
+  onSuccess?: () => void;
+}
 
-function AddToPlaylist({ setShowAddModal, selectedUris }: addToPlaylistType) {
+function AddToPlaylist({
+  setShowAddModal,
+  selectedUris,
+  onSuccess,
+}: ExtendedAddProps) {
   const token = useSelector(selectToken);
-  const [playlists, setPlaylists] = useState([]);
+  const [playlists, setPlaylists] = useState<any[]>([]);
   const [selectedPlaylistID, setSelectedPlaylistID] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
 
-  async function getPlaylists() {
-    try {
-      await axios
-        .get('https://api.spotify.com/v1/me/playlists', {
-          headers: {
-            Authorization: 'Bearer ' + token,
-          },
-        })
-        .then((res: any) => {
-          setPlaylists(res.data.items);
-        });
-    } catch (err) {
-      console.error(err);
-    }
-  }
+  const selectRef = useRef<HTMLSelectElement | null>(null);
 
-  async function doAdd() {
-    if (selectedPlaylistID) {
-      try {
-        const url = 'https://api.spotify.com/v1/playlists/'
-          + selectedPlaylistID
-          + '/tracks?uris='
-          + selectedUris;
-        await axios.post(
-          url,
-          {},
-          {
-            headers: {
-              Authorization: 'Bearer ' + token,
-              'Content-Type': 'application/json',
-              Accept: 'application/json',
-            },
-          },
-        );
-      } catch (err) {
-        console.error(err);
-      } finally {
-        alert('Track added to playlist successfully');
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
         setShowAddModal(false);
       }
     }
-  }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [setShowAddModal]);
+
+  const loadPlaylists = useCallback(async () => {
+    setLoading(true);
+    setErrorMsg('');
+    try {
+      const data = await spotifyRequest(token, '/me/playlists?limit=50');
+      const items = data?.items || [];
+      setPlaylists(items);
+      if (items.length > 0) {
+        setSelectedPlaylistID(items[0].id);
+      }
+    } catch (err: any) {
+      setErrorMsg(
+        err?.response?.data?.error?.message || 'Unable to load your Spotify playlists.',
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [token]);
 
   useEffect(() => {
-    getPlaylists();
-  }, []);
+    loadPlaylists();
+  }, [loadPlaylists]);
+
+  useEffect(() => {
+    if (!loading && selectRef.current) {
+      selectRef.current.focus();
+    }
+  }, [loading]);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!selectedPlaylistID || selectedUris.length === 0) return;
+
+    setSubmitting(true);
+    setErrorMsg('');
+    try {
+      await spotifyRequest(token, `/playlists/${selectedPlaylistID}/tracks`, {
+        method: 'POST',
+        data: { uris: selectedUris },
+      });
+      const trackWord = selectedUris.length === 1 ? 'track' : 'tracks';
+      setSuccessMsg(`Added ${selectedUris.length} ${trackWord} to the playlist.`);
+      if (onSuccess) onSuccess();
+      setTimeout(() => {
+        setShowAddModal(false);
+      }, 900);
+    } catch (err: any) {
+      setErrorMsg(
+        err?.response?.data?.error?.message
+          || 'Spotify could not add tracks. Make sure you own the playlist.',
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const countLabel = `${selectedUris.length} ${selectedUris.length === 1 ? 'track' : 'tracks'}`;
 
   return (
-    <div className="modal">
-      <div className="modal-box">
-        <div className="modal-header">
-          <span>Add track to playlist</span>
-        </div>
-        <div className="modal-body">
-          <select
-            onChange={(e: FormEvent<HTMLSelectElement>) => {
-              setSelectedPlaylistID(e.currentTarget.value);
-            }}
+    <div
+      className="gs-modal-backdrop"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          setShowAddModal(false);
+        }
+      }}
+    >
+      <div
+        className="gs-modal-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="add-to-playlist-title"
+      >
+        <div className="gs-modal-header">
+          <h2 id="add-to-playlist-title" className="gs-modal-title">
+            {`Add ${countLabel} to playlist`}
+          </h2>
+          <button
+            type="button"
+            className="gs-icon-btn"
+            onClick={() => setShowAddModal(false)}
+            aria-label="Close dialog"
           >
-            <option value="" disabled selected>
-              Select a playlist
-            </option>
-            {playlists.map((item: any) => (
-              <option value={item.id}>{item.name}</option>
-            ))}
-          </select>
+            <CloseIcon size={17} />
+          </button>
         </div>
-        <div className="modal-action">
-          <button onClick={() => { doAdd(); }} type="button" className="btn btn-primary">Add</button>
-          <button onClick={() => { setShowAddModal(false); }} type="button" className="btn btn-secondary">Cancel</button>
-        </div>
-      </div>
 
+        {loading && (
+          <div className="gs-state-box" aria-live="polite">
+            <div className="gs-spinner" aria-hidden="true" />
+            <p>Loading your playlists from Spotify...</p>
+          </div>
+        )}
+
+        {!loading && errorMsg && (
+          <div className="gs-state-box is-error" role="alert">
+            <h3>Could not complete request</h3>
+            <p>{errorMsg}</p>
+            {playlists.length === 0 && (
+              <button
+                type="button"
+                className="gs-btn gs-btn-secondary"
+                onClick={loadPlaylists}
+              >
+                Retry
+              </button>
+            )}
+          </div>
+        )}
+
+        {!loading && !errorMsg && playlists.length === 0 && (
+          <div className="gs-state-box">
+            <h3>No playlists found</h3>
+            <p>
+              Create a playlist first from Create Playlist in the sidebar, then add tracks here.
+            </p>
+          </div>
+        )}
+
+        {!loading && playlists.length > 0 && (
+          <form onSubmit={handleSubmit} className="gs-field">
+            <label htmlFor="target-playlist-select" className="gs-label">
+              <span>Destination playlist</span>
+              <select
+                ref={selectRef}
+                id="target-playlist-select"
+                className="gs-select"
+                style={{ marginTop: '0.45rem' }}
+                value={selectedPlaylistID}
+                onChange={(e) => setSelectedPlaylistID(e.currentTarget.value)}
+              >
+                {playlists.map((item: any) => (
+                  <option key={item.id} value={item.id}>
+                    {`${item.name} (${item.tracks?.total ?? 0} tracks)`}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            {successMsg && (
+              <p
+                role="status"
+                style={{ color: 'var(--accent)', margin: '0.5rem 0 0', fontWeight: 600 }}
+              >
+                {successMsg}
+              </p>
+            )}
+
+            <div className="gs-modal-actions" style={{ marginTop: '1rem' }}>
+              <button
+                type="button"
+                className="gs-btn gs-btn-secondary"
+                onClick={() => setShowAddModal(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="gs-btn gs-btn-primary"
+                disabled={submitting || !selectedPlaylistID}
+              >
+                {submitting ? 'Adding...' : 'Add tracks'}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
     </div>
   );
 }
+
+AddToPlaylist.defaultProps = {
+  onSuccess: undefined,
+};
 
 export default AddToPlaylist;

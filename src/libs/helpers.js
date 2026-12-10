@@ -1,8 +1,9 @@
 export function getDuration(duration) {
-  const minutes = Number((duration / 60000).toFixed(0));
-  let seconds = Number(((duration % 60000) / 1000).toFixed(0));
-  if (seconds < 10) seconds = `0${seconds}`;
-  return `${minutes}:${seconds}`;
+  const safeMs = Number(duration) || 0;
+  const minutes = Math.floor(safeMs / 60000);
+  const seconds = Math.floor((safeMs % 60000) / 1000);
+  const paddedSeconds = seconds < 10 ? `0${seconds}` : `${seconds}`;
+  return `${minutes}:${paddedSeconds}`;
 }
 
 export function getHashParams() {

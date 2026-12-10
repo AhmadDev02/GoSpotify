@@ -1,11 +1,18 @@
+import { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
+import { useHistory } from 'react-router-dom';
 import { removeToken } from '../../redux/tokenSlice';
-import { rootUrl } from '../../libs/values';
 
 function Logout() {
   const dispatch = useDispatch();
-  dispatch(removeToken());
-  window.location = rootUrl;
+  const history = useHistory();
+
+  useEffect(() => {
+    dispatch(removeToken());
+    history.replace('/login');
+  }, [dispatch, history]);
+
+  return null;
 }
 
 export default Logout;

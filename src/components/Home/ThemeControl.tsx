@@ -1,47 +1,40 @@
-import { toggleModeType } from '../../libs/types';
+import { useEffect, useState } from 'react';
+import { AppTheme, applyTheme, getSavedTheme } from '../../libs/theme';
+import { MoonIcon, SunIcon } from '../Icons';
 
-function ThemeControl() {
-  const themeList = [
-    {
-      themeName: 'theme-light-green',
-      themeColor: '#006600',
-    },
-    {
-      themeName: 'theme-dark-blue',
-      themeColor: '#00008B',
-    },
-  ];
+interface ThemeControlProps {
+  compact?: boolean;
+}
 
-  function changeTheme(themeName: string) {
-    localStorage.setItem('theme', themeName);
-    document.documentElement.className = themeName;
-  }
+function ThemeControl({ compact }: ThemeControlProps) {
+  const [theme, setTheme] = useState<AppTheme>(() => getSavedTheme());
 
-  function ToggleMode({ themeName, themeColor }: toggleModeType) {
-    return (
-      <div className="container-fluid">
-        <ul className="nav navbar-nav">
-          <li className="nav-item active">
-            <div
-              className="nav-link"
-              style={{ backgroundColor: themeColor }}
-              onClick={() => {
-                changeTheme(themeName);
-              }}
-            />
-          </li>
-        </ul>
-      </div>
-    );
-  }
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
+
+  const isLight = theme === 'theme-light-paper';
+  const nextTheme: AppTheme = isLight ? 'theme-dark-studio' : 'theme-light-paper';
 
   return (
-    <>
-      {themeList.map((item) => (
-        <ToggleMode themeName={item.themeName} themeColor={item.themeColor} />
-      ))}
-    </>
+    <button
+      type="button"
+      className="gs-theme-toggle"
+      onClick={() => setTheme(nextTheme)}
+      aria-pressed={isLight}
+      aria-label={isLight ? 'Switch to Dark Studio theme' : 'Switch to Light Paper theme'}
+      title={isLight ? 'Switch to Dark Studio' : 'Switch to Light Paper'}
+    >
+      {isLight ? <MoonIcon size={17} /> : <SunIcon size={17} />}
+      {!compact && (
+        <span>{isLight ? 'Dark Studio' : 'Light Paper'}</span>
+      )}
+    </button>
   );
 }
+
+ThemeControl.defaultProps = {
+  compact: false,
+};
 
 export default ThemeControl;

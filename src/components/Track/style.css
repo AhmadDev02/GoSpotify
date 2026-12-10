@@ -1,188 +1,195 @@
-/* .header-body {
-    
-} */
-
-.header {
-    display: grid;
-    grid-template-columns: 10% 40% 40% 10%;
-    border-bottom: 1px solid var(--color-bg-main);
-    margin-bottom: 1.25rem;
+.gs-track-collection {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
-.header > .image {
-    grid-column-start: 1;
-    width: 2rem;
-    padding: 0.5rem;
-    margin-right: 0.5rem;
+.gs-track-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.75rem 0;
 }
 
-.header > div > span {
-    color: var(--color-text-secondary);
-    font-size: 0.875rem;
-    line-height: 1.25rem;
+.gs-track-toolbar-info {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
 }
 
-.header > .title {
-    grid-column-start: 2;
-    width: 20rem;
-    padding: 0.5rem;
+.gs-track-section-title {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--text-primary);
 }
 
-.header > .album {
-    grid-column-start: 3;
-    width: 20rem;
-    padding: 0.5rem;
+.gs-track-count {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
-.header > .duration {
-    grid-column-start: 4;
-    width: 6rem;
-    padding: 0.5rem;
+.gs-track-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
 }
 
-.track {
-    cursor: pointer;
-    display: grid;
-    grid-template-columns: 10% 40% 40% 10%;
-    border-radius: 0.75rem;
+.gs-selected-counter {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0 0.25rem;
 }
 
-.track:hover{
-    background-color: var(--color-bg-main);
+.gs-track-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 90px;
+  gap: 1rem;
+  padding: 0.5rem 0.875rem;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
-.track > .image {
-    padding: 0.5rem;
-    grid-column-start: 1;
-    text-align: center;
+.gs-track-head span:last-child {
+  text-align: right;
 }
 
-.track > .image > img {
-    object-fit: cover;
-    width: 2.5rem;
-    height: 2.5rem;
+.gs-track-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
 }
 
-.track > .title {
-    grid-column-start: 2;
-    padding: 0.5rem;
+.gs-track-row {
+  width: 100%;
+  min-height: 64px;
+  padding: 0.55rem 0.875rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.875rem;
+  transition: background-color 140ms ease, border-color 140ms ease;
 }
 
-.track > .title > .track-title {
-    margin-bottom: -0.25rem;
+.gs-track-row:hover {
+  background-color: var(--bg-surface-2);
+  border-color: var(--border-subtle);
 }
 
-.track > .title > .track-title > span {
-    color: var(--color-text-main);
+.gs-track-row.is-selected {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
 }
 
-.track > .title > .artist-name > span {
-    color: var(--color-text-secondary);
-    font-size: 0.875rem;
-    line-height: 1.25rem;
+.gs-track-thumb-wrap {
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.track > .album {
-    grid-column-start: 3;
-    padding: 0.5rem;
+.gs-track-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  object-fit: cover;
+  background-color: var(--bg-surface-2);
 }
 
-.track > .duration {
-    grid-column-start: 4;
-    padding: 0.5rem;
+.gs-track-thumb-empty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
 }
 
-.track > div > span {
-    color: var(--color-text-secondary);
+.gs-track-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
 }
 
-.track-highlight{
-    background-color: var(--color-highlight);
-    /* border: 2px solid var(--color-highlight); */
+.gs-track-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.modal {
-    background-color: rgba(0,0,0,0.5);
-    width: 100vw;
-    height: 100vh;
-    z-index: 200;
-    position: fixed;
-    top: 0;
-    left: 0;
-    display: flex;
-    flex-wrap: nowrap;
-    justify-content: center;
-    align-items: center;
+.gs-track-artist {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.modal-box {
-    padding: 30px;
-    background-color: var(--color-bg-card);
-    border-radius: 10px;
+.gs-track-album {
+  min-width: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.modal-header {
-    padding-bottom: 10px;
+.gs-track-right {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
 }
 
-.modal-header > span {
-    font-size: 1.125rem;
-    line-height: 1.75rem;
-    color: var(--color-text-main);
-    font-weight: 500;
+.gs-track-duration {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
-.modal-body > select{
-    padding: 10px;
+.gs-select-box {
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-control);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
-.modal-action {
-    display: flex;
-    flex-direction: row-reverse;
+.gs-select-box.is-checked {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 
-.modal-action > button {
-    margin-left: 10px;
-} 
+@media (max-width: 760px) {
+  .gs-track-head {
+    display: none;
+  }
 
-.highlight-header{
-    display: flex;
-    flex-wrap: wrap;
-    margin-bottom: 16px;
-}
+  .gs-track-row {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    padding: 0.6rem 0.75rem;
+  }
 
-.highlight-header > .btn-add-to-playlist{
-    margin-top: 5px;
-}
-
-.track-select {
-    border: 2px solid var(--color-text-secondary);
-    padding: 5px 12px;
-    border-radius: 9999px;
-    cursor: pointer;
-    color: var(--color-text-main);
-}
-
-.track-select:hover {
-    border: 2px solid var(--color-primary);
-}
-
-@media all and (max-width: 720px) {
-    .header {
-        display: none;
-    }
-
-    .track {
-        cursor: pointer;
-        display: flex;
-        border-radius: 0.75rem;
-    }
-
-    .album {
-        display: none;
-    }
-
-    .duration {
-        display: none;
-    }
+  .gs-track-album {
+    display: none;
+  }
 }

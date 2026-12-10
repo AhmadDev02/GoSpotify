@@ -1,4 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit';
+import { clearAuthStorage } from '../libs/auth';
 
 export const slice = createSlice({
   name: 'token',
@@ -10,12 +11,13 @@ export const slice = createSlice({
       state.value = action.payload;
       localStorage.setItem('token', action.payload);
     },
-    removeToken: () => {
-      localStorage.removeItem('token');
+    removeToken: (state) => {
+      state.value = null;
+      clearAuthStorage();
     },
   },
 });
 
 export const { setToken, removeToken } = slice.actions;
-export const selectToken = (state:any) => state.token.value;
+export const selectToken = (state: any) => state.token.value;
 export default slice.reducer;

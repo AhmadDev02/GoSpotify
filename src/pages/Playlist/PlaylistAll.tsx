@@ -1,86 +1,165 @@
-import { MouseEvent, useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { selectToken } from '../../redux/tokenSlice';
+import { spotifyRequest } from '../../libs/spotifyApi';
 import Playlist from '../../components/Playlist/PlaylistItem';
 import { playlistAllType } from '../../libs/types';
+import { PlusIcon, SearchIcon } from '../../components/Icons';
 
-const axios = require('axios');
-
-function PlaylistAll({ setView, setPlaylistID }:playlistAllType) {
+function PlaylistAll({ setView, setPlaylistID }: playlistAllType) {
   const token = useSelector(selectToken);
-  const [playlists, setPlaylists] = useState([]);
+  const [playlists, setPlaylists] = useState<any[]>([]);
+  const [filterQuery, setFilterQuery] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState('');
 
-  function AddButton() {
-    function goToForm(e:MouseEvent) {
-      e.preventDefault();
-      setView('newplaylist');
-    }
-
-    return (
-      <div className="add-button">
-        <a
-          onClick={(e) => {
-            goToForm(e);
-          }}
-          href="/new"
-          title="Create new playlist"
-        >
-          <i className="fa fa-plus" />
-        </a>
-      </div>
-    );
-  }
-
-  async function getPlaylists() {
+  const loadPlaylists = useCallback(async () => {
+    if (!token) return;
+    setLoading(true);
+    setErrorMsg('');
     try {
-      await axios
-        .get('https://api.spotify.com/v1/me/playlists?limit=50', {
-          headers: {
-            Authorization: 'Bearer ' + token,
-          },
-        })
-        .then((res:any) => {
-          setPlaylists(res.data.items);
-        });
-    } catch (err) {
-      console.error(err);
+      const data = await spotifyRequest(token, '/me/playlists?limit=50');
+      setPlaylists(data?.items || []);
+    } catch (err: any) {
+      setErrorMsg(
+        err?.response?.data?.error?.message || 'Unable to load your playlists from Spotify.',
+      );
+    } finally {
+      setLoading(false);
     }
-  }
+  }, [token]);
 
   useEffect(() => {
-    getPlaylists();
-  }, []);
+    loadPlaylists();
+  }, [loadPlaylists]);
+
+  const filtered = playlists.filter((item) => {
+    if (!filterQuery.trim()) return true;
+    const term = filterQuery.toLowerCase();
+    return (
+      (item.name || '').toLowerCase().includes(term)
+      || (item.description || '').toLowerCase().includes(term)
+    );
+  });
+
+  const countLabel = `${playlists.length} ${playlists.length === 1 ? 'playlist' : 'playlists'}`;
 
   return (
-    <div className="playlist-main">
-      <div className="page-header">
-        <div className="title">
-          <span>
-            My playlists
-          </span>
+    <div className="gs-playlists-page">
+      <div className="gs-playlists-header">
+        <div>
+          <h1 className="gs-page-title">My Playlists</h1>
+          <p className="gs-page-subtitle">
+            {loading
+              ? 'Syncing playlists from your Spotify account...'
+              : `${countLabel} in your library`}
+          </p>
         </div>
-        <div className="action">
-          <AddButton />
-        </div>
+
+        <button
+          type="button"
+          className="gs-btn gs-btn-primary"
+          onClick={() => setView('newplaylist')}
+        >
+          <PlusIcon size={17} />
+          <span>Create playlist</span>
+        </button>
       </div>
 
-      <div className="page-main">
-        {playlists.map((item:any) => {
-          let image = 'https://media.istockphoto.com/photos/white-headphones-with-red-heart-sign-in-the-middle-on-blue-surface-picture-id696537216';
-          if (item.images[0]) image = item.images[0].url;
-          return (
+      {!loading && !errorMsg && playlists.length > 0 && (
+        <div className="gs-playlist-filter">
+          <label htmlFor="playlist-filter-input" className="gs-label gs-field">
+            <span>Filter your playlists</span>
+            <div className="gs-search-input-wrap">
+              <span className="gs-search-icon" aria-hidden="true">
+                <SearchIcon size={17} />
+              </span>
+              <input
+                id="playlist-filter-input"
+                type="text"
+                className="gs-search-input"
+                value={filterQuery}
+                onChange={(e) => setFilterQuery(e.currentTarget.value)}
+                placeholder="Filter by playlist name..."
+              />
+            </div>
+          </label>
+        </div>
+      )}
+
+      {loading && (
+        <div className="gs-playlist-grid" aria-busy="true">
+          <p className="sr-only">Loading playlists...</p>
+          <div className="gs-playlist-skeleton" />
+          <div className="gs-playlist-skeleton" />
+          <div className="gs-playlist-skeleton" />
+          <div className="gs-playlist-skeleton" />
+        </div>
+      )}
+
+      {!loading && errorMsg && (
+        <div className="gs-state-box is-error" role="alert">
+          <h2>Could not load playlists</h2>
+          <p>{errorMsg}</p>
+          <button
+            type="button"
+            className="gs-btn gs-btn-secondary"
+            onClick={loadPlaylists}
+          >
+            Try again
+          </button>
+        </div>
+      )}
+
+      {!loading && !errorMsg && playlists.length === 0 && (
+        <div className="gs-state-box">
+          <h2>No playlists yet</h2>
+          <p>
+            Your Spotify library has no playlists yet. Create your first playlist to organize
+            tracks.
+          </p>
+          <button
+            type="button"
+            className="gs-btn gs-btn-primary"
+            onClick={() => setView('newplaylist')}
+          >
+            <PlusIcon size={17} />
+            <span>Create playlist</span>
+          </button>
+        </div>
+      )}
+
+      {!loading && !errorMsg && playlists.length > 0 && filtered.length === 0 && (
+        <div className="gs-state-box">
+          <h2>{`No playlists match "${filterQuery}"`}</h2>
+          <p>Try another keyword or clear the filter.</p>
+          <button
+            type="button"
+            className="gs-btn gs-btn-secondary"
+            onClick={() => setFilterQuery('')}
+          >
+            Clear filter
+          </button>
+        </div>
+      )}
+
+      {!loading && !errorMsg && filtered.length > 0 && (
+        <div className="gs-playlist-grid">
+          {filtered.map((item: any) => (
             <Playlist
               key={item.id}
               id={item.id}
-              image={image}
+              image={item.images?.[0]?.url || ''}
               name={item.name}
-              desc={item.description}
+              desc={item.description || ''}
+              trackCount={item.tracks?.total}
+              isPublic={item.public}
               setView={setView}
               setPlaylistID={setPlaylistID}
             />
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

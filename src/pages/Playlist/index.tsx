@@ -1,13 +1,25 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import PlaylistAll from './PlaylistAll';
 import NewForm from './NewForm';
 import PlaylistDetail from './PlaylistDetail';
 import TrackDetail from '../Track/TrackDetail';
 import './style.css';
 
-function PlaylistPage() {
+interface PlaylistPageProps {
+  resetKey?: number;
+}
+
+function PlaylistPage({ resetKey }: PlaylistPageProps) {
   const [view, setView] = useState('playlistall');
   const [playlistID, setPlaylistID] = useState('');
+
+  useEffect(() => {
+    setView('playlistall');
+  }, [resetKey]);
+
+  const handleBackToDetail = useCallback(() => {
+    setView('playlistdetail');
+  }, []);
 
   return (
     <>
@@ -21,9 +33,15 @@ function PlaylistPage() {
         <PlaylistDetail setView={setView} playlistID={playlistID} />
       )}
 
-      {view === 'trackdetail' && <TrackDetail />}
+      {view === 'trackdetail' && (
+        <TrackDetail onBack={handleBackToDetail} />
+      )}
     </>
   );
 }
+
+PlaylistPage.defaultProps = {
+  resetKey: 0,
+};
 
 export default PlaylistPage;
