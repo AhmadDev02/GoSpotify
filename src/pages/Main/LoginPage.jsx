@@ -4,7 +4,6 @@ import {
   getOriginMismatchTarget,
 } from '../../libs/auth';
 import { applyTheme, getSavedTheme } from '../../libs/theme';
-import { redirectUri } from '../../libs/values';
 import ThemeControl from '../../components/Home/ThemeControl';
 import { SpotifyMark } from '../../components/Icons';
 import './style.css';
@@ -30,21 +29,37 @@ function LoginPage() {
     } catch (err) {
       setIsRedirecting(false);
       setAuthError(
-        err?.message || 'Unable to start Spotify PKCE sign-in. Check your configuration.',
+        err?.message || 'Unable to start Spotify sign-in right now. Please try again.',
       );
     }
   }
 
   return (
     <div className="login-shell">
-      <header className="login-topbar">
-        <div className="login-brand">
-          <span className="login-brand-mark">
-            <SpotifyMark size={22} />
-          </span>
-          <span className="login-brand-name gs-display">GoSpotify</span>
+      <header className="login-navbar">
+        <div className="login-navbar-inner">
+          <a href="#login-heading" className="login-brand">
+            <span className="login-brand-mark">
+              <SpotifyMark size={20} />
+            </span>
+            <span className="login-brand-name gs-display">GoSpotify</span>
+          </a>
+
+          <nav className="login-nav-links" aria-label="Primary">
+            <a href="#features" className="login-nav-link">
+              Features
+            </a>
+            <ThemeControl compact={true} />
+            <button
+              type="button"
+              className="login-nav-signin"
+              onClick={handleSpotifyLogin}
+              disabled={isRedirecting}
+            >
+              {isRedirecting ? 'Connecting...' : 'Sign in'}
+            </button>
+          </nav>
         </div>
-        <ThemeControl />
       </header>
 
       <main className="login-main">
@@ -58,26 +73,26 @@ function LoginPage() {
             and organize playlists in batches from one focused console.
           </p>
 
-          <dl className="login-capabilities">
+          <dl id="features" className="login-capabilities">
             <div className="login-cap-row">
               <dt>01 / Search &amp; Queue</dt>
               <dd>
-                Find tracks by title or artist, select multiple results, and send them to a
-                playlist.
+                Find tracks by title or artist, select multiple results, and send them straight to
+                a playlist.
               </dd>
             </div>
             <div className="login-cap-row">
               <dt>02 / Playlist Studio</dt>
               <dd>
-                Browse your saved playlists, inspect tracklists, and create new collections
-                with custom privacy.
+                Browse your saved playlists, inspect tracklists, and create new collections with
+                custom privacy.
               </dd>
             </div>
             <div className="login-cap-row">
-              <dt>03 / PKCE Session</dt>
+              <dt>03 / Track Previews</dt>
               <dd>
-                Connects directly to Spotify OAuth using Authorization Code with PKCE and
-                local token refresh.
+                View album artwork, release details, durations, and listen to 30-second song
+                previews when available.
               </dd>
             </div>
           </dl>
@@ -89,8 +104,8 @@ function LoginPage() {
               Connect your Spotify account
             </h2>
             <p className="login-panel-subtitle">
-              You will be redirected to Spotify to approve read and playlist permissions,
-              then returned here.
+              You will be taken to Spotify to approve access to your playlists and library, then
+              returned directly to your dashboard.
             </p>
           </div>
 
@@ -112,16 +127,9 @@ function LoginPage() {
             <span>{isRedirecting ? 'Redirecting to Spotify...' : 'Continue with Spotify'}</span>
           </button>
 
-          <div className="login-meta-box">
-            <div className="login-meta-row">
-              <span className="login-meta-label">OAuth flow</span>
-              <span className="login-meta-value">Authorization Code + PKCE (S256)</span>
-            </div>
-            <div className="login-meta-row">
-              <span className="login-meta-label">Callback URI</span>
-              <code className="login-meta-code">{redirectUri}</code>
-            </div>
-          </div>
+          <p className="login-panel-note">
+            Your Spotify password is never entered or stored in GoSpotify.
+          </p>
         </section>
       </main>
     </div>

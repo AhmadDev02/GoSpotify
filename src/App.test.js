@@ -36,12 +36,16 @@ beforeAll(() => {
   }
 });
 
-test('LoginPage renders and toggles Dark Studio / Light Paper theme', () => {
+test('LoginPage renders navbar, theme toggle, and hides technical URL or token info', () => {
   localStorage.removeItem('theme');
   render(<LoginPage />);
 
   expect(screen.getByRole('heading', { name: /Curate your Spotify library/i })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /Features/i })).toHaveAttribute('href', '#features');
+  expect(screen.getByRole('button', { name: /^Sign in$/i })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /Continue with Spotify/i })).toBeInTheDocument();
+  expect(screen.queryByText(/Callback URI/i)).not.toBeInTheDocument();
+  expect(screen.queryByText(/PKCE/i)).not.toBeInTheDocument();
 
   const toggleBtn = screen.getByRole('button', { name: /Switch to Light Paper theme/i });
   fireEvent.click(toggleBtn);

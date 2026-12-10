@@ -78,7 +78,7 @@ function SearchForm({ setView, onNavigate }: ExtendedSearchFormProps) {
     } catch (err: any) {
       if (err?.response?.status === 403) {
         setErrorMsg(
-          'Top tracks require the updated Spotify permission. Search above or sign out and back in.',
+          'Spotify returned 403 Forbidden. Ensure this Spotify account is added under User Management in Spotify Developer Dashboard and the app owner has an active Premium plan.',
         );
       } else {
         setErrorMsg(

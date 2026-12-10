@@ -163,6 +163,18 @@
 }
 
 @media (max-width: 600px) {
+  .gs-discover-page {
+    gap: 1.35rem;
+  }
+
+  .gs-discover-shortcuts {
+    width: 100%;
+  }
+
+  .gs-discover-shortcuts .gs-btn {
+    flex: 1 1 140px;
+  }
+
   .gs-search-controls {
     flex-direction: column;
     align-items: stretch;
@@ -170,5 +182,20 @@
 
   .gs-search-form {
     padding: 1rem;
+  }
+
+  .gs-results-header {
+    align-items: stretch;
+  }
+
+  .gs-range-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .gs-range-tab {
+    padding: 0.4rem 0.35rem;
+    font-size: 0.8rem;
   }
 }

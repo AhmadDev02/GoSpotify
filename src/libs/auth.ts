@@ -59,6 +59,7 @@ export async function buildSpotifyAuthorizeUrl(): Promise<string> {
     state,
     code_challenge_method: 'S256',
     code_challenge: challenge,
+    show_dialog: 'true',
   });
 
   return `https://accounts.spotify.com/authorize?${params.toString()}`;

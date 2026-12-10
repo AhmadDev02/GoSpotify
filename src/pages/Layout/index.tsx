@@ -16,6 +16,7 @@ function Layout({ page }: spotifyPageType) {
   const history = useHistory();
   const [view, setView] = useState(page);
   const [navEpoch, setNavEpoch] = useState(0);
+  const [accessBlocked, setAccessBlocked] = useState(false);
 
   useEffect(() => {
     setView(page);
@@ -34,9 +35,13 @@ function Layout({ page }: spotifyPageType) {
       }
       try {
         await spotifyRequest(token, '/me');
+        if (active) setAccessBlocked(false);
       } catch (err: any) {
-        if (active && err?.response?.status === 401) {
+        if (!active) return;
+        if (err?.response?.status === 401) {
           history.replace('/logout');
+        } else if (err?.response?.status === 403) {
+          setAccessBlocked(true);
         }
       }
     }
@@ -61,6 +66,27 @@ function Layout({ page }: spotifyPageType) {
 
       <div className="gs-main-column">
         <main id="main-workspace" className="gs-content">
+          {accessBlocked && (
+            <div
+              className="gs-state-box is-error"
+              role="alert"
+              style={{ marginBottom: '1.25rem' }}
+            >
+              <h2>Spotify account access restricted (403)</h2>
+              <p>
+                This Spotify account cannot access the app yet. In Spotify Developer Dashboard,
+                add this account email under User Management (and confirm the app owner has an
+                active Spotify Premium plan), or switch to an approved Spotify account.
+              </p>
+              <button
+                type="button"
+                className="gs-btn gs-btn-primary"
+                onClick={() => history.push('/logout')}
+              >
+                Switch Spotify account
+              </button>
+            </div>
+          )}
           {view === 'home' && <Home resetKey={navEpoch} onNavigate={handleNavigate} />}
           {(view === 'playlists' || view === 'playlistall') && (
             <PlaylistPage resetKey={navEpoch} />

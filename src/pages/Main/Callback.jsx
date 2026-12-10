@@ -70,7 +70,7 @@ function Callback() {
       <section className="auth-callback-card" aria-live="polite">
         <div className="gs-spinner" aria-hidden="true" />
         <h1>Completing Spotify sign-in</h1>
-        <p>Exchanging your PKCE authorization code for an access token.</p>
+        <p>Connecting your Spotify library. You will be redirected in a moment.</p>
       </section>
     </main>
   );

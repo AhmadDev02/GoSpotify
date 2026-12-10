@@ -220,6 +220,10 @@
 }
 
 @media (max-width: 480px) {
+  .gs-playlists-header .gs-btn {
+    width: 100%;
+  }
+
   .gs-playlist-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
@@ -227,5 +231,11 @@
 
   .gs-playlist-card {
     padding: 0.65rem;
+  }
+}
+
+@media (max-width: 350px) {
+  .gs-playlist-grid {
+    grid-template-columns: 1fr;
   }
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
+import { useHistory } from 'react-router-dom';
 import { selectToken } from '../../redux/tokenSlice';
 import { spotifyRequest } from '../../libs/spotifyApi';
 import Playlist from '../../components/Playlist/PlaylistItem';
@@ -8,22 +9,32 @@ import { PlusIcon, SearchIcon } from '../../components/Icons';
 
 function PlaylistAll({ setView, setPlaylistID }: playlistAllType) {
   const token = useSelector(selectToken);
+  const history = useHistory();
   const [playlists, setPlaylists] = useState<any[]>([]);
   const [filterQuery, setFilterQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
+  const [isForbidden, setIsForbidden] = useState(false);
 
   const loadPlaylists = useCallback(async () => {
     if (!token) return;
     setLoading(true);
     setErrorMsg('');
+    setIsForbidden(false);
     try {
       const data = await spotifyRequest(token, '/me/playlists?limit=50');
       setPlaylists(data?.items || []);
     } catch (err: any) {
-      setErrorMsg(
-        err?.response?.data?.error?.message || 'Unable to load your playlists from Spotify.',
-      );
+      if (err?.response?.status === 403) {
+        setIsForbidden(true);
+        setErrorMsg(
+          'Spotify returned 403 Forbidden. Make sure this account is listed under User Management in Spotify Developer Dashboard and the app owner has Premium.',
+        );
+      } else {
+        setErrorMsg(
+          err?.response?.data?.error?.message || 'Unable to load your playlists from Spotify.',
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -101,13 +112,24 @@ function PlaylistAll({ setView, setPlaylistID }: playlistAllType) {
         <div className="gs-state-box is-error" role="alert">
           <h2>Could not load playlists</h2>
           <p>{errorMsg}</p>
-          <button
-            type="button"
-            className="gs-btn gs-btn-secondary"
-            onClick={loadPlaylists}
-          >
-            Try again
-          </button>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem' }}>
+            <button
+              type="button"
+              className="gs-btn gs-btn-secondary"
+              onClick={loadPlaylists}
+            >
+              Try again
+            </button>
+            {isForbidden && (
+              <button
+                type="button"
+                className="gs-btn gs-btn-primary"
+                onClick={() => history.push('/logout')}
+              >
+                Switch Spotify account
+              </button>
+            )}
+          </div>
         </div>
       )}
 
